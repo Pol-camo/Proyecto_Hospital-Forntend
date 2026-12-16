@@ -25,6 +25,11 @@
     <string name="list_nurse_email">Email: %1$s</string>
     <string name="list_btn_expand">Ver detalles</string>
     <string name="list_btn_collapse">Ocultar detalles</string>
+    <string name="list_nurse_user">Usuario: %1$s</string>
+    <string name="list_loading">Cargando enfermeros…</string>
+    <string name="list_error">No se ha podido conectar con el servidor</string>
+    <string name="list_empty">No hay enfermeros registrados</string>
+    <string name="list_btn_retry">Reintentar</string>
 
     <string name="search_title">Buscar enfermeros</string>
     <string name="search_label">Nombre del enfermero</string>
