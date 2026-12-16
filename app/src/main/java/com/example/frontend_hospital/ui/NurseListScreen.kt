@@ -33,25 +33,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.frontend_hospital.R
-
-private data class Nurse(val name: String, val email: String)
+import com.example.frontend_hospital.data.Nurse
 
 @Composable
 fun NurseListScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val nurses = remember {
-        listOf(
-            Nurse("Laura Martínez", "laura.martinez@hospital.com"),
-            Nurse("Carlos Pérez", "carlos.perez@hospital.com"),
-            Nurse("Ana García", "ana.garcia@hospital.com"),
-            Nurse("Marta López", "marta.lopez@hospital.com"),
-            Nurse("Jordi Serra", "jordi.serra@hospital.com"),
-            Nurse("Elena Ruiz", "elena.ruiz@hospital.com")
-        )
-    }
+    // La lista de enfermeros la guarda el ViewModel, que la pide al back-end
+    val nurseListViewModel: NurseListViewModel = viewModel()
+    val nurseListUiState = nurseListViewModel.nurseListUiState
     var clicks by remember { mutableStateOf(0) }
     Column(
         modifier = modifier
@@ -79,12 +72,49 @@ fun NurseListScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(nurses) { nurse ->
-                NurseCard(nurse = nurse)
+        Column(modifier = Modifier.weight(1f)) {
+            when (nurseListUiState) {
+                is NurseListUiState.Loading -> Text(
+                    text = stringResource(id = R.string.list_loading),
+                    fontSize = 16.sp,
+                    color = colorResource(id = R.color.text_primary)
+                )
+
+                is NurseListUiState.Error -> {
+                    Text(
+                        text = stringResource(id = R.string.list_error),
+                        fontSize = 16.sp,
+                        color = colorResource(id = R.color.text_primary)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { nurseListViewModel.getNurses() },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colorResource(id = R.color.primary),
+                            contentColor = colorResource(id = R.color.text_on_primary)
+                        )
+                    ) {
+                        Text(text = stringResource(id = R.string.list_btn_retry))
+                    }
+                }
+
+                is NurseListUiState.Success -> {
+                    if (nurseListUiState.nurses.isEmpty()) {
+                        Text(
+                            text = stringResource(id = R.string.list_empty),
+                            fontSize = 16.sp,
+                            color = colorResource(id = R.color.text_primary)
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(nurseListUiState.nurses) { nurse ->
+                                NurseCard(nurse = nurse)
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -142,7 +172,7 @@ private fun NurseCard(nurse: Nurse) {
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = stringResource(id = R.string.list_nurse_name, nurse.name),
+                    text = stringResource(id = R.string.list_nurse_name, nurse.full_name),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = colorResource(id = R.color.text_primary)
@@ -152,7 +182,7 @@ private fun NurseCard(nurse: Nurse) {
             if (expanded) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(id = R.string.list_nurse_email, nurse.email),
+                    text = stringResource(id = R.string.list_nurse_user, nurse.user_name),
                     fontSize = 16.sp,
                     color = colorResource(id = R.color.text_secondary)
                 )
